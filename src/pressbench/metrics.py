@@ -163,6 +163,11 @@ def block_rect(ph, win, allev):
     return float(ph.team_out_of_possession_width_start * ph.team_out_of_possession_length_start)
 
 
+@metric("L0", good=-1, label="Ball location: phase start x (toward the defended goal)", source="phases of play; added after B0 failed", kind="phase")
+def ball_location(ph, win, allev):
+    return float(ph.x_start)
+
+
 # ------------------------------------------------------------------ team-style KPIs
 # kind="team": computed per (match, defending team) in features.team_style
 STYLE = {

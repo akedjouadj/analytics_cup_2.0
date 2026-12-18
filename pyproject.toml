@@ -1,0 +1,14 @@
+[project]
+name = "pressbench"
+version = "0.1.0"
+description = "Skill scores for pressing metrics against a simple baseline, on SkillCorner open tracking data"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = ["numpy>=1.26", "pandas>=2.2", "scipy>=1.11", "matplotlib>=3.8", "orjson>=3.9"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

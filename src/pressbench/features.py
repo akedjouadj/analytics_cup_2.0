@@ -74,6 +74,7 @@ def match_phases(m: Match) -> pd.DataFrame:
             "defending_team": dfn, "attacking_team": att,
             "stratum": ph.team_out_of_possession_phase_type,
             "duration": ph.duration,
+            "third": ph.third_start,
             "Y1_shot": _truthy(ph.team_possession_lead_to_shot),
             "Y4_goal": _truthy(ph.team_possession_lead_to_goal),
         }

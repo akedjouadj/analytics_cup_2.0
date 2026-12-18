@@ -11,13 +11,14 @@ from __future__ import annotations
 from collections import Counter
 
 import numpy as np
-from scipy.stats import rankdata
+from scipy.stats import kendalltau, rankdata
 
 __all__ = [
     "counts",
     "counts_fast",
     "somers_d",
     "somers_d_binary",
+    "somers_d_vec",
     "skill_table",
 ]
 
@@ -91,8 +92,9 @@ def counts_fast(points):
 def _groups(strata, n):
     if strata is None:
         return [np.arange(n)]
-    strata = np.asarray(strata)
-    return [np.flatnonzero(strata == s) for s in np.unique(strata)]
+    keys = {}
+    codes = np.fromiter((keys.setdefault(v, len(keys)) for v in np.asarray(strata).tolist()), dtype=np.int64)
+    return [np.flatnonzero(codes == k) for k in range(len(keys))]
 
 
 def somers_d(signal, outcome, strata=None):
@@ -141,6 +143,40 @@ def somers_d_binary(signal, y, strata=None):
     return num / den
 
 
+def _tie_count(v):
+    _, c = np.unique(v, return_counts=True)
+    return float((c * (c - 1) // 2).sum())
+
+
+def somers_d_vec(signal, outcome, strata=None):
+    """Somers' D for any outcome, vectorised: C - D recovered exactly from tau-b and the tie counts.
+
+    tau_b = (C - D) / sqrt((n0 - nS)(n0 - nY)) by definition, so with nS and nY counted exactly the
+    numerator is recovered without visiting pairs. Equals somers_d (tested) up to float rounding.
+    """
+    signal = np.asarray(signal, dtype=float)
+    outcome = np.asarray(outcome, dtype=float)
+    num = den = 0.0
+    untied_s = False
+    for idx in _groups(strata, len(signal)):
+        s, y = signal[idx], outcome[idx]
+        n = len(s)
+        if n < 2:
+            continue
+        n0 = n * (n - 1) / 2
+        nS, nY = _tie_count(s), _tie_count(y)
+        if n0 - nS <= 0 or n0 - nY <= 0:
+            den += max(n0 - nY, 0)
+            continue
+        untied_s = True
+        tau = kendalltau(s, y, variant="b").statistic
+        num += tau * np.sqrt((n0 - nS) * (n0 - nY))
+        den += n0 - nY
+    if den == 0 or not untied_s:
+        return None
+    return num / den
+
+
 # --------------------------------------------------------------------------------------------
 # Skill against a baseline, with a paired cluster bootstrap
 # --------------------------------------------------------------------------------------------
@@ -156,24 +192,28 @@ def skill_table(signals: dict, outcome, baseline: str, clusters, strata=None,
     outcome = np.asarray(outcome, dtype=float)
     clusters = np.asarray(clusters)
     strata = np.zeros(len(outcome), dtype=int) if strata is None else np.asarray(strata)
-    stat = somers_d_binary if binary else somers_d
+    stat = somers_d_binary if binary else somers_d_vec
     rng = np.random.default_rng(seed)
     uniq = np.unique(clusters)
     rows_of = {c: np.flatnonzero(clusters == c) for c in uniq}
     draws = [np.concatenate([rows_of[c] for c in rng.choice(uniq, size=len(uniq), replace=True)])
              for _ in range(replicates)]
     base = np.asarray(signals[baseline], dtype=float)
+    base_cache = {}   # the baseline on each draw, per set of usable units
     out = []
     for name, sig in signals.items():
         sig = np.asarray(sig, dtype=float)
         ok = ~np.isnan(sig) & ~np.isnan(base) & ~np.isnan(outcome)
         d = stat(sig[ok], outcome[ok], strata[ok])
         db = stat(base[ok], outcome[ok], strata[ok])
+        key = ok.tobytes()
+        if key not in base_cache:
+            base_cache[key] = [stat(base[i[ok[i]]], outcome[i[ok[i]]], strata[i[ok[i]]]) for i in draws]
+        bdraws = base_cache[key]
         ds, sk = [], []
-        for idx in draws:
+        for idx, b in zip(draws, bdraws):
             idx = idx[ok[idx]]
             a = stat(sig[idx], outcome[idx], strata[idx])
-            b = stat(base[idx], outcome[idx], strata[idx])
             if a is not None and b is not None:
                 ds.append(a)
                 sk.append(a - b)

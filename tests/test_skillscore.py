@@ -3,7 +3,7 @@ import random
 import numpy as np
 import pytest
 
-from skillscore import counts, counts_fast, somers_d, somers_d_binary, skill_table
+from skillscore import counts, counts_fast, somers_d, somers_d_binary, somers_d_vec, skill_table
 
 WORKED = [(1.0, 2), (2.0, 1), (3.0, 3), (3.0, 4), (4.0, 4), (5.0, 5)]
 
@@ -68,3 +68,14 @@ def test_mimic_scores_zero_and_determinism():
     t2 = skill_table({"base": base, "copy": base * 3 + 1}, y, "base", cl, replicates=50, seed=9)
     assert t1[1]["skill"] == 0.0 and t1[1]["skill_lo"] == 0.0 and t1[1]["skill_hi"] == 0.0
     assert t1 == t2
+
+
+def test_vectorised_equals_definition():
+    rng = np.random.default_rng(5)
+    for _ in range(30):
+        n = int(rng.integers(5, 300))
+        s = rng.integers(0, 10, n).astype(float)
+        y = rng.normal(size=n).round(1)
+        g = rng.integers(0, 3, n)
+        a, b = somers_d(s, y, g), somers_d_vec(s, y, g)
+        assert (a is None and b is None) or a == pytest.approx(b, abs=1e-9)
