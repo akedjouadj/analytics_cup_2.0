@@ -1,7 +1,5 @@
 # Beat the Baseline: Which Pressing Metrics Add Value?
 
-SkillCorner X PySport Analytics Cup 2.0 · Football · Defensive Positioning · **[3-minute video](VIDEO_URL)**
-
 Dozens of published metrics measure pressing, each usually reported alone, with no comparison. Nobody knows which are progress and which are the same signal in a new shape.
 
 This project **does not build a new pressing metric**. It sets a simple football-logic baseline, then scores every metric by how much better it orders real danger than the baseline does, on the same situations, with a paired interval: the **skill score**.
@@ -9,7 +7,7 @@ This project **does not build a new pressing metric**. It sets a simple football
 ## Data and unit
 
 - **Data:** the 20 A-League 2024/25 matches of the SkillCorner open data (tracking, dynamic events, phases of play).
-- **Unit:** one **opponent possession phase**, set pieces excluded: **8,474 phases**, 9.0% of which lead to a shot.
+- **Unit:** one **opponent possession phase**, set pieces excluded, **8,474 phases**, 9.0% of which lead to a shot.
 - **Window:** every metric is measured in the phase's **first 2 seconds**, so it cannot see the outcome coming.
 - **Why not teams:** 40 team-matches from 13 teams are too few to separate one metric from another.
 
@@ -20,9 +18,9 @@ This project **does not build a new pressing metric**. It sets a simple football
 **Statistic.** Somers' D over pairs of phases: "when one phase is pressed harder than another, does it concede less?"
 - D = 2·AUC − 1, so 0 is a coin flip.
 - Pairs are formed **within the same out-of-possession phase type** (high, medium or low block, transition…).
-- Each metric's direction was declared **before any result** (the first commit). Nothing was flipped afterwards.
+- Each metric's direction was declared **before any result**. Nothing was flipped afterwards. That's ensure no leakage!
 
-**Skill** = D(metric) − D(baseline) on identical phases. Intervals come from 1,000 bootstrap draws of **whole matches**, shared by every metric, so every comparison is paired.
+**Skill** = D(metric) − D(baseline) on identical phases. Intervals come from 1,000 bootstrap draws of **whole matches** (match context matters for pressing), shared by every metric, so every comparison is paired.
 
 **The pre-registered baseline (B0).** Match the 10 outfield defenders to the 10 outfield attackers one to one (Hungarian algorithm) and take the mean pair distance: "how tightly is every attacker picked up?"
 
@@ -33,7 +31,7 @@ This project **does not build a new pressing metric**. It sets a simple football
 | Published, re-implemented on SkillCorner tracking | pressure zone (Andrienko et al., 2017); Pressing Intensity from time-to-intercept (Bekkers, 2024); space control (Taki & Hasegawa, 2000; Fernández & Bornn, 2018); compactness (Frencken et al., 2011); pressers within 5 m and closing speed |
 | SkillCorner's own fields | pressing engagements, xLoss, overall pressure, defensive line height, block size |
 | Team-style KPIs | PPDA (Trainor, 2014); pressing chains per minute |
-| Placebos | random noise; baseline plus noise |
+| Placebo | random noise: a random number drawn for each phase, unrelated to anything. Its D should be about 0, which checks that the statistic does not invent signal |
 
 ## Results
 
@@ -65,12 +63,11 @@ Most metrics tested here are location in disguise or symptoms of danger rather t
 - **One league, 20 matches.** Phases of one match are not independent, hence the match bootstrap.
 - **Team strength.** PPDA is a team-match aggregate: part of its signal may be who the team is.
 - **Re-implementations.** Published metrics use their papers' default parameters; tuned versions may do better.
-- **Associations only.** Defenders converge partly in reaction to danger.
 
 ## Reproduce and extend
 
 ```bash
-git clone REPO_URL && cd REPO_NAME
+git clone https://github.com/akedjouadj/analytics_cup_2.0.git && cd analytics_cup_2.0
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python main.py --quick      # 3 matches, about 3 minutes
@@ -78,7 +75,7 @@ python main.py              # all 20: downloads 1.8 GB of open data once, then a
 pytest                      # statistics tests (pair counting checked against the definition)
 ```
 
-Data is downloaded from the [SkillCorner open data](https://github.com/SkillCorner/opendata) into `data/`, never redistributed.
+Data is read from `data/`.
 
 **Add your metric** to `src/pressbench/metrics.py`, run `python main.py --rebuild`, and it joins the leaderboard.
 

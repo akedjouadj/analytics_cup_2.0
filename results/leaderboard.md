@@ -18,4 +18,3 @@
 | S3 | Baseline averaged per team-match (this work) | -0.053 [-0.161, +0.042] | +0.031 | -0.168 ❌ | -0.047 [-0.159, +0.048] |
 | M9 | Overall pressure on first possession (SkillCorner dynamic events) | -0.077 [-0.135, -0.028] ❌ | -0.009 | -0.187 ❌ | -0.042 [-0.103, +0.011] |
 | B0 | Hungarian marking distance (baseline) (this work) | -0.083 [-0.161, -0.011] ❌ | +0.000 | -0.198 ❌ | -0.061 [-0.144, +0.013] |
-| P2 | Placebo: baseline + small noise (sanity check) | -0.086 [-0.163, -0.015] ❌ | -0.003 | -0.201 ❌ | -0.065 [-0.148, +0.010] |

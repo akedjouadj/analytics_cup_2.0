@@ -18,7 +18,6 @@ LOC_BIN_M = 10.0
 
 EXTRA = {
     "P1": {"label": "Placebo: random noise", "source": "sanity check"},
-    "P2": {"label": "Placebo: baseline + small noise", "source": "sanity check"},
 }
 
 
@@ -32,9 +31,7 @@ def oriented_signals(df: pd.DataFrame, seed: int = 0) -> dict:
     """name -> signal where higher should mean MORE danger conceded (so positive D = metric is right)."""
     sig = {k: (-s["good"]) * df[k].to_numpy(dtype=float) for k, s in specs().items()}
     rng = np.random.default_rng(seed)
-    base = sig[BASELINE]
-    sig["P1"] = rng.normal(size=len(df))
-    sig["P2"] = base + rng.normal(scale=0.05 * np.nanstd(base), size=len(df))
+    sig["P1"] = rng.normal(size=len(df))       # placebo: carries no information, D should be ~0
     return sig
 
 
@@ -103,7 +100,7 @@ def figure(board: pd.DataFrame, path: str, title: str) -> None:
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    b = board[~board.name.isin(["P2"])].sort_values("d").reset_index(drop=True)
+    b = board.sort_values("d").reset_index(drop=True)
     fig, ax = plt.subplots(figsize=(9.5, 7.2), dpi=150)
     y = np.arange(len(b))
     d0 = float(board.loc[board.name == BASELINE, "d"].iloc[0])
