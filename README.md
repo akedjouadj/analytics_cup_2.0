@@ -50,7 +50,7 @@ This project **does not build a new pressing metric**. It sets a simple football
 
 What matters is defenders *moving toward* the ball, not standing near it. Space control and line height look useful alone (D ≈ +0.05 to +0.07) but are location in disguise: beyond location they drop to about zero.
 
-**Robustness.** With EPV or xThreat as the target, location again ranks first, B0 is again negative and no metric beats location. Closing speed is the only metric that adds beyond location on both; PPDA's extra signal does not survive xThreat. Goals are too rare to rank anything: even the random placebo reaches D = +0.06 against a coin flip (interval −0.08 to +0.18). All numbers: [`results/`](results/).
+**Robustness.** With EPV or xThreat as the target, location again ranks first, B0 is again negative and no metric beats location. Closing speed is the only metric that adds beyond location on both; PPDA's extra signal does not survive xThreat. Goals are too rare to rank: even random noise reaches D = +0.06 against a coin [−0.08, +0.18]. All numbers: [`results/`](results/).
 
 ## Why the skill score matters
 
